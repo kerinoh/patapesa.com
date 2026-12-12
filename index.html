@@ -1,1874 +1,961 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PATAPESA Trading Demo</title>
-
-<style>
-:root {
-  --bg:#0b1020;
-  --panel:#121a2b;
-  --panel2:#1b2639;
-  --line:#29364c;
-  --muted:#9aa8bb;
-  --blue:#2864e8;
-  --green:#19b66b;
-  --red:#ef4444;
-  --gold:#ffc928;
-}
-
-* { box-sizing:border-box; }
-
-body {
-  margin:0;
-  background:var(--bg);
-  color:#edf3ff;
-  font:14px Arial,sans-serif;
-}
-
-button,input,select { font:inherit; }
-
-button {
-  cursor:pointer;
-  border:0;
-  border-radius:10px;
-  padding:12px 16px;
-  font-weight:700;
-}
-
-.top {
-  position:sticky;
-  top:0;
-  z-index:5;
-  background:#111827;
-  border-bottom:1px solid var(--line);
-  padding:12px 16px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  flex-wrap:wrap;
-}
-
-.brand {
-  font-weight:900;
-  color:#4b83ff;
-  letter-spacing:.5px;
-  font-size:19px;
-  user-select:none;
-}
-
-.switch {
-  display:flex;
-  background:#202b3d;
-  border:1px solid var(--line);
-  padding:3px;
-  border-radius:22px;
-}
-
-.switch button {
-  background:transparent;
-  color:#aab6c8;
-  padding:8px 15px;
-}
-
-.switch .active {
-  background:#ffc928;
-  color:#171717;
-}
-
-.header-actions {
-  display:flex;
-  gap:8px;
-}
-
-.outline {
-  background:transparent;
-  border:1px solid var(--line);
-  color:#e8eef9;
-}
-
-.primary {
-  background:var(--blue);
-  color:white;
-}
-
-.stats {
-  display:flex;
-  gap:24px;
-  padding:10px 16px;
-  background:#101827;
-  border-bottom:1px solid var(--line);
-  flex-wrap:wrap;
-}
-
-.stat small {
-  display:block;
-  color:var(--muted);
-  font-size:10px;
-  margin-bottom:3px;
-}
-
-.stat strong { font-family:monospace; }
-
-main {
-  max-width:1100px;
-  margin:auto;
-  padding:14px;
-}
-
-.chartbox {
-  background:#0e1523;
-  border:1px solid var(--line);
-  border-radius:14px;
-  overflow:hidden;
-}
-
-.charthead {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  padding:12px 14px;
-  color:var(--muted);
-  gap:10px;
-  flex-wrap:wrap;
-}
-
-.charthead strong { color:white; }
-
-.chart-tools {
-  display:flex;
-  gap:6px;
-}
-
-.chart-tools button {
-  padding:7px 10px;
-  background:#202b3d;
-  color:#dce6f5;
-}
-
-.chart-wrap {
-  height:360px;
-  position:relative;
-}
-
-canvas {
-  width:100%;
-  height:100%;
-  display:block;
-}
-
-.trade-controls {
-  margin-top:14px;
-  background:var(--panel);
-  border:1px solid var(--line);
-  border-radius:14px;
-  padding:14px;
-}
-
-.buy-sell {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:12px;
-}
-
-.buy {
-  background:#2864e8;
-  color:white;
-  font-size:18px;
-}
-
-.sell {
-  background:#e9444b;
-  color:white;
-  font-size:18px;
-}
-
-.field-label {
-  display:flex;
-  justify-content:space-between;
-  color:var(--muted);
-  margin:16px 0 8px;
-}
-
-.amount {
-  display:flex;
-  align-items:center;
-  background:#0d1524;
-  border:1px solid var(--line);
-  border-radius:12px;
-  padding:5px;
-  gap:10px;
-}
-
-.amount button {
-  background:#202b3d;
-  color:white;
-}
-
-.amount input {
-  background:transparent;
-  border:0;
-  color:white;
-  text-align:center;
-  min-width:0;
-  width:100%;
-  font-size:20px;
-  font-weight:800;
-  outline:none;
-}
-
-.quick {
-  display:flex;
-  gap:8px;
-  flex-wrap:wrap;
-  margin-top:10px;
-}
-
-.quick button,.secondary {
-  background:#1c2738;
-  color:#dce6f5;
-  border:1px solid var(--line);
-  flex:1;
-  min-width:90px;
-}
-
-.quick button.selected {
-  background:var(--blue);
-  border-color:var(--blue);
-}
-
-.options {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:10px;
-  margin-top:14px;
-}
-
-.options label {
-  color:var(--muted);
-  display:block;
-  font-size:12px;
-  margin-bottom:6px;
-}
-
-.options select,.options input {
-  width:100%;
-  padding:11px;
-  background:#0d1524;
-  color:white;
-  border:1px solid var(--line);
-  border-radius:9px;
-}
-
-.preview {
-  margin-top:14px;
-  background:#202b3d;
-  padding:14px;
-  border-radius:10px;
-  display:flex;
-  justify-content:space-between;
-  gap:12px;
-  flex-wrap:wrap;
-}
-
-.preview span { color:var(--muted); }
-
-.preview strong {
-  display:block;
-  margin-top:5px;
-}
-
-.notice {
-  margin-top:12px;
-  padding:12px;
-  border-radius:10px;
-  background:#14263a;
-  color:#bcd3ff;
-  display:none;
-}
-
-.current {
-  margin-top:14px;
-  background:var(--panel);
-  border:1px solid var(--line);
-  border-radius:14px;
-  padding:16px;
-}
-
-.current h3 {
-  margin:0 0 12px;
-  font-size:13px;
-  letter-spacing:1px;
-  color:#aab6c8;
-}
-
-.trade-row {
-  display:flex;
-  justify-content:space-between;
-  padding:10px 0;
-  border-bottom:1px solid #263247;
-  color:var(--muted);
-}
-
-.trade-row b { color:#edf3ff; }
-.trade-row:last-child { border:0; }
-
-.progress {
-  height:10px;
-  background:#263247;
-  border-radius:20px;
-  overflow:hidden;
-  margin-top:12px;
-}
-
-.progress i {
-  display:block;
-  height:100%;
-  width:0;
-  background:linear-gradient(90deg,#2864e8,#19b66b);
-}
-
-/* ADMIN PANEL */
-
-.admin {
-  display:none;
-  margin:18px auto 30px;
-  max-width:1100px;
-  padding:16px;
-  background:#080808;
-  border:2px solid #e8ae16;
-  border-radius:18px;
-  box-shadow:0 0 20px #b47a1280;
-}
-
-.admin h2 {
-  margin:0;
-  text-align:center;
-  color:#ffd13d;
-  font-size:25px;
-  text-shadow:0 0 12px #e5a800;
-}
-
-.sub {
-  text-align:center;
-  color:#eee;
-  margin:6px 0 16px;
-}
-
-.admin-section {
-  border:1px solid #a77a19;
-  border-radius:12px;
-  padding:14px;
-  margin:12px 0;
-  background:#101010;
-}
-
-.admin-section h3 {
-  color:#ffd13d;
-  margin:0 0 12px;
-}
-
-.admin-grid {
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:10px;
-}
-
-.admin label {
-  display:block;
-  color:#eee;
-  font-size:12px;
-}
-
-.admin input,.admin select {
-  width:100%;
-  margin-top:6px;
-  padding:10px;
-  border-radius:8px;
-  border:1px solid #67738a;
-  background:#111a29;
-  color:white;
-}
-
-.admin table {
-  width:100%;
-  border-collapse:collapse;
-  font-size:12px;
-}
-
-.admin th,.admin td {
-  text-align:left;
-  padding:9px;
-  border-bottom:1px solid #38302a;
-}
-
-.admin th { color:#ffd13d; }
-
-.gold {
-  width:100%;
-  margin-top:12px;
-  background:linear-gradient(90deg,#ffd52b,#e99a00);
-  color:#171000;
-  font-size:18px;
-}
-
-.muted {
-  color:var(--muted);
-  font-size:12px;
-  line-height:1.5;
-}
-
-.nav {
-  position:sticky;
-  bottom:0;
-  background:#101827;
-  border-top:1px solid var(--line);
-  display:flex;
-  justify-content:space-around;
-  padding:10px;
-}
-
-.nav button {
-  background:transparent;
-  color:#aab6c8;
-}
-
-.nav button.active { color:#4b83ff; }
-
-.modal {
-  display:none;
-  position:fixed;
-  inset:0;
-  background:#000b;
-  z-index:20;
-  align-items:center;
-  justify-content:center;
-  padding:18px;
-}
-
-.modal-card {
-  width:min(420px,100%);
-  background:#121a2b;
-  border:1px solid var(--line);
-  border-radius:16px;
-  padding:20px;
-}
-
-.modal-card h3 { margin-top:0; }
-
-.modal-card input {
-  width:100%;
-  padding:12px;
-  margin:7px 0;
-  background:#0b1020;
-  border:1px solid var(--line);
-  border-radius:9px;
-  color:white;
-}
-
-.modal-actions {
-  display:flex;
-  gap:8px;
-  margin-top:12px;
-}
-
-.modal-actions button { flex:1; }
-
-.toast {
-  position:fixed;
-  top:85px;
-  left:50%;
-  transform:translateX(-50%);
-  background:#17243a;
-  border:1px solid #3b5d91;
-  padding:12px 18px;
-  border-radius:10px;
-  z-index:30;
-  display:none;
-  max-width:90%;
-  text-align:center;
-}
-
-@media(max-width:650px) {
-  main { padding:9px; }
-  .chart-wrap { height:280px; }
-  .options { grid-template-columns:1fr 1fr; }
-  .admin-grid { grid-template-columns:1fr; }
-  .stats { gap:16px; }
-  .top { padding:10px; }
-  .brand { font-size:17px; }
-  .trade-controls,.current { padding:11px; }
-}
-</style>
-
-<div class="app">
-
-  <header class="topbar">
-    <div class="brand">
-      <span class="brand-icon">P</span>
-      <span>PATAPESA</span>
-    </div>
-
-    <div class="account-info">
-      <span class="account-label">DEMO ACCOUNT</span>
-      <strong id="accountBalance">KSh 10,000.00</strong>
-    </div>
-
-    <button class="profile-btn" onclick="showToast('Profile preview')">
-      My Account
-    </button>
-  </header>
-
-  <div class="main-layout">
-
-    <aside class="sidebar">
-      <button class="nav-item active" onclick="showToast('Trading terminal')">
-        <span>📊</span> Trading Terminal
-      </button>
-
-      <button class="nav-item" onclick="showToast('Wallet preview')">
-        <span>💳</span> Wallet
-      </button>
-
-      <button class="nav-item" onclick="showToast('Trade history preview')">
-        <span>📈</span> Trade History
-      </button>
-
-      <button class="nav-item" onclick="showToast('Profile preview')">
-        <span>👤</span> My Profile
-      </button>
-
-      <button class="nav-item" onclick="showToast('Help and support')">
-        <span>❓</span> Help & Support
-      </button>
-    </aside>
-
-    <main class="content">
-
-      <div class="page-heading">
-        <div>
-          <h1>Trading Terminal</h1>
-          <p>Practice trading using your virtual demo balance.</p>
-        </div>
-
-        <div class="market-status">
-          <span class="status-dot"></span>
-          Market Simulation
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="Practice markets and manage simulated positions with the PATAPESA demo trading terminal.">
+  <link rel="icon" href="data:,">
+  <title>PATAPESA — Demo Trading Terminal</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --panel: #11192b;
+      --panel-raised: #151f33;
+      --panel-soft: #0e1627;
+      --line: #202c41;
+      --text: #edf2fb;
+      --muted: #8290a8;
+      --green: #28d49a;
+      --red: #fb7185;
+      --blue: #638bff;
+      --gold: #f4c66a;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--bg);
+      color: var(--text);
+      font: 14px/1.45 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input, select { font: inherit; }
+    button { color: inherit; cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+    .shell { min-height: 100vh; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 68px;
+      padding: 0 28px;
+      border-bottom: 1px solid var(--line);
+      background: #0b1020ed;
+      backdrop-filter: blur(16px);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; }
+    .brand-mark {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #6c91ff, #4166db);
+      color: white;
+      font-size: 19px;
+      font-weight: 850;
+    }
+    .brand-name { font-size: 15px; font-weight: 800; letter-spacing: .12em; }
+    .brand-name span { color: var(--blue); }
+    .topbar-right, .account-chip, .live-indicator { display: flex; align-items: center; }
+    .topbar-right { gap: 18px; }
+    .account-chip { gap: 10px; padding-left: 18px; border-left: 1px solid var(--line); }
+    .avatar {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border-radius: 50%;
+      background: #1d2b45;
+      color: #b6c7f5;
+      font-size: 12px;
+      font-weight: 750;
+    }
+    .account-label { display: block; color: var(--muted); font-size: 10px; letter-spacing: .11em; }
+    .account-name { font-size: 12px; font-weight: 650; }
+    .demo-badge, .feed-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 10px;
+      border: 1px solid #66522b;
+      border-radius: 99px;
+      background: #241e13;
+      color: #efc875;
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .08em;
+      white-space: nowrap;
+    }
+    .feed-badge { border-color: #244536; background: #10251e; color: #7de1b8; }
+    .feed-dot, .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px #28d49a80;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      max-width: 1600px;
+      min-height: calc(100vh - 68px);
+      margin: 0 auto;
+    }
+    .sidebar {
+      position: sticky;
+      top: 68px;
+      align-self: start;
+      height: calc(100vh - 68px);
+      padding: 26px 14px;
+      border-right: 1px solid var(--line);
+    }
+    .side-label { margin: 5px 12px 12px; color: #67758d; font-size: 10px; font-weight: 750; letter-spacing: .12em; }
+    .side-nav { display: grid; gap: 5px; }
+    .side-nav a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 12px;
+      border-radius: 9px;
+      color: #97a5bc;
+      font-size: 13px;
+      text-decoration: none;
+      transition: background .15s, color .15s;
+    }
+    .side-nav a:hover, .side-nav a.active { background: #18243a; color: #e9efff; }
+    .side-nav a.active { box-shadow: inset 2px 0 var(--blue); }
+    .nav-icon { width: 17px; color: #91a8e6; text-align: center; font-size: 15px; }
+    .sidebar-note {
+      position: absolute;
+      right: 14px;
+      bottom: 20px;
+      left: 14px;
+      padding: 13px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: #10182a;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.55;
+    }
+    .sidebar-note strong { display: block; margin-bottom: 4px; color: #d3dded; font-size: 11px; }
+    main { min-width: 0; padding: 28px; }
+    .page-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 23px; }
+    h1 { margin: 0; font-size: clamp(22px, 2.3vw, 29px); letter-spacing: -.04em; }
+    .page-heading p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .live-indicator { gap: 8px; padding-top: 9px; color: #a7b3c9; font-size: 11px; }
+    .summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; margin-bottom: 17px; }
+    .summary-card, .panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+    }
+    .summary-card { min-width: 0; padding: 16px 17px; }
+    .summary-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 11px; }
+    .summary-icon { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 8px; background: #1b2942; color: #9db4ff; font-size: 13px; }
+    .summary-value { display: block; margin-top: 10px; font-size: clamp(17px, 2vw, 22px); font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+    .summary-caption { display: block; margin-top: 3px; color: #75839b; font-size: 10px; }
+    .positive { color: var(--green) !important; }
+    .negative { color: var(--red) !important; }
+    .main-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; align-items: start; gap: 15px; }
+    .panel { overflow: hidden; }
+    .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 17px 18px; border-bottom: 1px solid var(--line); }
+    .panel-heading h2 { margin: 0; font-size: 14px; letter-spacing: -.01em; }
+    .panel-heading p { margin: 3px 0 0; color: var(--muted); font-size: 10px; }
+    .market-title { display: flex; align-items: center; gap: 11px; }
+    .asset-icon { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 10px; background: #1d2b47; color: #adc0ff; font-size: 12px; font-weight: 800; }
+    .asset-title h2 { margin: 0; font-size: 14px; }
+    .asset-title span { color: var(--muted); font-size: 10px; }
+    .current-price { text-align: right; }
+    .current-price strong { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+    .current-price span { font-size: 10px; font-variant-numeric: tabular-nums; }
+    .chart-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 16px 5px;
+    }
+    .timeframes, .chart-actions { display: flex; align-items: center; gap: 4px; }
+    .timeframes button, .icon-btn {
+      min-width: 32px;
+      padding: 6px 9px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: #8290a8;
+      font-size: 10px;
+    }
+    .timeframes button:hover, .timeframes button.active, .icon-btn:hover { background: #202b40; color: #e8efff; }
+    .icon-btn { border: 1px solid var(--line); font-size: 14px; }
+    .chart-wrap { height: 310px; padding: 8px 12px 0; }
+    #priceChart { display: block; width: 100%; height: 100%; }
+    .chart-foot { display: flex; justify-content: space-between; padding: 8px 17px 12px; color: #718099; font-size: 9px; }
+    .order-panel { padding-bottom: 15px; }
+    .order-panel > .panel-heading { padding-bottom: 14px; }
+    .order-form { padding: 0 16px; }
+    .order-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin: 14px 0 17px; padding: 4px; border-radius: 9px; background: #0d1423; }
+    .order-tabs button { padding: 9px; border: 0; border-radius: 7px; background: transparent; color: #8997ae; font-size: 11px; font-weight: 700; }
+    .order-tabs button.buy-active { background: #153a31; color: #43dfaa; }
+    .order-tabs button.sell-active { background: #3a202d; color: #ff8291; }
+    .field { margin: 13px 0; }
+    .field-heading { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 7px; color: #aeb9ca; font-size: 10px; }
+    .field-heading small { color: #74829a; font-size: 9px; }
+    .input-wrap { position: relative; }
+    .input-wrap input, .field select {
+      width: 100%;
+      height: 39px;
+      padding: 0 12px;
+      border: 1px solid #27344a;
+      border-radius: 8px;
+      background: #0d1525;
+      color: var(--text);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .input-wrap input { padding-right: 48px; }
+    .input-suffix { position: absolute; top: 11px; right: 11px; color: #74829a; font-size: 10px; pointer-events: none; }
+    .quick-amounts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 7px; }
+    .quick-amounts button { padding: 6px 3px; border: 1px solid #26334a; border-radius: 6px; background: #141e30; color: #a8b4c8; font-size: 9px; }
+    .quick-amounts button:hover { border-color: #526ea9; color: white; }
+    .risk-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .order-preview { display: grid; gap: 8px; margin: 14px 0; padding: 12px; border: 1px solid #202c40; border-radius: 9px; background: #0e1626; }
+    .preview-row { display: flex; justify-content: space-between; gap: 10px; color: #8795ab; font-size: 10px; }
+    .preview-row strong { color: #dce5f4; font-weight: 600; text-align: right; }
+    .place-order {
+      width: 100%;
+      min-height: 43px;
+      border: 0;
+      border-radius: 9px;
+      background: var(--green);
+      color: #06271d;
+      font-size: 12px;
+      font-weight: 800;
+      transition: filter .15s, transform .15s;
+    }
+    .place-order.sell-order { background: var(--red); color: #300b13; }
+    .place-order:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .order-disclaimer { margin: 10px 0 0; color: #718099; font-size: 9px; line-height: 1.5; text-align: center; }
+    .watch-panel { margin-top: 15px; }
+    .watch-panel .panel-heading { padding: 14px 16px; }
+    .watchlist { display: grid; }
+    .watch-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 11px 15px;
+      border: 0;
+      border-bottom: 1px solid #1d293c;
+      background: transparent;
+      text-align: left;
+    }
+    .watch-row:last-child { border-bottom: 0; }
+    .watch-row:hover, .watch-row.selected { background: #172238; }
+    .watch-name strong, .watch-price strong { display: block; font-size: 11px; font-weight: 650; font-variant-numeric: tabular-nums; }
+    .watch-name span, .watch-price span { display: block; margin-top: 2px; color: #7c8aa1; font-size: 9px; }
+    .watch-change { font-size: 10px; text-align: right; font-variant-numeric: tabular-nums; }
+    .positions-panel, .activity-panel { margin-top: 15px; }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .count-badge { min-width: 22px; padding: 3px 7px; border-radius: 99px; background: #1d2a42; color: #b4c5ea; font-size: 9px; text-align: center; }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; min-width: 650px; border-collapse: collapse; }
+    th { padding: 10px 15px; color: #75839a; font-size: 9px; font-weight: 650; text-align: left; white-space: nowrap; }
+    td { padding: 12px 15px; border-top: 1px solid #202b3e; color: #bdc8d9; font-size: 10px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .side-pill { display: inline-block; padding: 3px 7px; border-radius: 5px; font-size: 9px; font-weight: 750; }
+    .side-pill.long { background: #15392f; color: #44dca8; }
+    .side-pill.short { background: #3a202d; color: #ff8795; }
+    .close-btn { padding: 6px 9px; border: 1px solid #34415a; border-radius: 6px; background: #192338; color: #c5d0e2; font-size: 9px; }
+    .close-btn:hover { border-color: #7385a6; color: white; }
+    .empty-state { padding: 28px 16px; color: #738199; font-size: 11px; text-align: center; }
+    .empty-state strong { display: block; margin-bottom: 5px; color: #aab6c9; font-size: 12px; }
+    .activity-list { display: grid; }
+    .activity-row { display: flex; justify-content: space-between; gap: 12px; padding: 11px 16px; border-top: 1px solid #202b3e; }
+    .activity-left strong, .activity-right strong { display: block; font-size: 10px; }
+    .activity-left span, .activity-right span { display: block; margin-top: 3px; color: #79879e; font-size: 9px; }
+    .activity-right { text-align: right; }
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 22px;
+      z-index: 10;
+      max-width: min(390px, calc(100vw - 32px));
+      padding: 12px 16px;
+      border: 1px solid #344564;
+      border-radius: 10px;
+      background: #18243a;
+      color: #e7eefb;
+      box-shadow: 0 12px 35px #0007;
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity .2s, transform .2s;
+    }
+    .toast.visible { opacity: 1; transform: translateY(0); }
+    footer { padding: 20px 2px 5px; color: #64728a; font-size: 9px; line-height: 1.6; }
+    @media (max-width: 1100px) {
+      .layout { grid-template-columns: 68px minmax(0, 1fr); }
+      .sidebar { padding: 20px 9px; }
+      .side-label, .side-nav a span:last-child, .sidebar-note { display: none; }
+      .side-nav a { justify-content: center; padding: 13px 8px; }
+      .nav-icon { font-size: 17px; }
+      main { padding: 23px; }
+    }
+    @media (max-width: 850px) {
+      .main-grid { grid-template-columns: minmax(0, 1fr) 285px; gap: 11px; }
+      .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      main { padding: 18px; }
+      .chart-wrap { height: 270px; }
+    }
+    @media (max-width: 680px) {
+      .topbar { min-height: 60px; padding: 0 14px; }
+      .topbar-right { gap: 10px; }
+      .account-chip { padding-left: 10px; }
+      .account-label, .account-name { display: none; }
+      .demo-badge { padding: 6px 8px; font-size: 9px; }
+      .layout { display: block; min-height: calc(100vh - 60px); padding-bottom: 62px; }
+      .sidebar {
+        position: fixed;
+        z-index: 5;
+        top: auto;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 58px;
+        padding: 5px 8px;
+        border-top: 1px solid var(--line);
+        border-right: 0;
+        background: #0e1524f5;
+        backdrop-filter: blur(12px);
+      }
+      .side-nav { display: flex; justify-content: space-around; }
+      .side-nav a { display: grid; justify-items: center; gap: 2px; min-width: 54px; padding: 5px; font-size: 8px; }
+      .side-nav a span:last-child { display: block; }
+      .side-nav a.active { box-shadow: none; }
+      .nav-icon { font-size: 15px; }
+      main { padding: 18px 12px; }
+      .page-heading { margin-bottom: 16px; }
+      .page-heading p { max-width: 230px; }
+      .live-indicator { font-size: 0; }
+      .live-indicator .feed-badge { font-size: 8px; }
+      .summary-grid { gap: 8px; margin-bottom: 11px; }
+      .summary-card { padding: 12px; }
+      .summary-icon { display: none; }
+      .summary-value { font-size: 17px; }
+      .main-grid { grid-template-columns: 1fr; }
+      .chart-wrap { height: 245px; }
+      .order-panel { grid-row: 1; }
+      .order-panel .field-grid-mobile { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+      .order-panel .field { margin: 10px 0; }
+      .order-panel .panel-heading { padding: 14px 15px; }
+      .order-form { padding: 0 14px; }
+      .order-tabs { margin: 10px 0 12px; }
+      .order-preview { margin: 10px 0; }
+      .place-order { min-height: 40px; }
+      .watch-panel { margin-top: 11px; }
+      .positions-panel, .activity-panel { margin-top: 11px; }
+      footer { padding: 16px 2px; }
+    }
+    @media (max-width: 380px) {
+      .brand-name { font-size: 12px; }
+      .brand-mark { width: 30px; height: 30px; }
+      .chart-wrap { height: 215px; }
+      .current-price strong { font-size: 15px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="PATAPESA home">
+        <span class="brand-mark">P</span>
+        <span class="brand-name">PATA<span>PESA</span></span>
+      </a>
+      <div class="topbar-right">
+        <span class="demo-badge">DEMO ACCOUNT</span>
+        <div class="account-chip">
+          <div class="avatar" aria-hidden="true">PK</div>
+          <div><span class="account-label">WELCOME BACK</span><span class="account-name">Practice Trader</span></div>
         </div>
       </div>
+    </header>
 
-      <section class="summary-cards">
+    <div class="layout">
+      <aside class="sidebar" aria-label="Main navigation">
+        <div class="side-label">WORKSPACE</div>
+        <nav class="side-nav">
+          <a class="active" href="#terminal"><span class="nav-icon" aria-hidden="true">▦</span><span>Terminal</span></a>
+          <a href="#positions"><span class="nav-icon" aria-hidden="true">◫</span><span>Positions</span></a>
+          <a href="#markets"><span class="nav-icon" aria-hidden="true">⌁</span><span>Markets</span></a>
+          <a href="#activity"><span class="nav-icon" aria-hidden="true">◷</span><span>Activity</span></a>
+        </nav>
+        <div class="sidebar-note">
+          <strong>Practice environment</strong>
+          Trades use virtual KSh only. This page does not connect to a broker or execute real orders.
+        </div>
+      </aside>
 
-        <div class="summary-card">
-          <span>Demo Balance</span>
-          <strong id="demoBalanceCard">KSh 10,000.00</strong>
-          <small>Virtual funds</small>
+      <main id="terminal">
+        <div class="page-heading">
+          <div><h1>Trading terminal</h1><p>Explore the markets and manage your demo positions.</p></div>
+          <div class="live-indicator"><span class="feed-badge"><span class="feed-dot"></span>SIMULATED FEED</span></div>
         </div>
 
-        <div class="summary-card">
-          <span>Open Trades</span>
-          <strong id="openTrades">0</strong>
-          <small>Active practice trades</small>
-        </div>
+        <section class="summary-grid" aria-label="Account overview">
+          <article class="summary-card">
+            <div class="summary-top"><span>Account equity</span><span class="summary-icon" aria-hidden="true">◈</span></div>
+            <strong class="summary-value" id="equityValue">KSh 100,000.00</strong>
+            <span class="summary-caption">Balance + open position P/L</span>
+          </article>
+          <article class="summary-card">
+            <div class="summary-top"><span>Available balance</span><span class="summary-icon" aria-hidden="true">▤</span></div>
+            <strong class="summary-value" id="balanceValue">KSh 100,000.00</strong>
+            <span class="summary-caption">Virtual funds available to trade</span>
+          </article>
+          <article class="summary-card">
+            <div class="summary-top"><span>Open positions</span><span class="summary-icon" aria-hidden="true">↗</span></div>
+            <strong class="summary-value" id="positionCount">0</strong>
+            <span class="summary-caption">Positions currently in the market</span>
+          </article>
+          <article class="summary-card">
+            <div class="summary-top"><span>Today's P/L</span><span class="summary-icon" aria-hidden="true">◒</span></div>
+            <strong class="summary-value" id="dailyPnl">KSh 0.00</strong>
+            <span class="summary-caption">Closed and open demo trades</span>
+          </article>
+        </section>
 
-        <div class="summary-card">
-          <span>Today's Result</span>
-          <strong id="todayResult">KSh 0.00</strong>
-          <small>Simulated result</small>
-        </div>
+        <div class="main-grid">
+          <div class="market-column">
+            <section class="panel chart-panel" aria-label="Market chart">
+              <div class="panel-heading">
+                <div class="market-title">
+                  <span class="asset-icon" id="assetIcon">Au</span>
+                  <div class="asset-title"><h2 id="assetName">XAU/USD</h2><span id="assetDescription">Gold / US Dollar</span></div>
+                </div>
+                <div class="current-price"><strong id="marketPrice">2,654.28</strong><span id="marketChange" class="positive">+0.00%</span></div>
+              </div>
+              <div class="chart-controls">
+                <div class="timeframes" aria-label="Chart range">
+                  <button class="active" data-range="24">1H</button>
+                  <button data-range="48">4H</button>
+                  <button data-range="72">1D</button>
+                </div>
+                <div class="chart-actions"><button class="icon-btn" id="resetChart" type="button" aria-label="Reset chart">↺</button></div>
+              </div>
+              <div class="chart-wrap"><canvas id="priceChart" role="img" aria-label="Simulated market price chart"></canvas></div>
+              <div class="chart-foot"><span>Illustrative price history · not market data</span><span id="chartUpdated">Updating</span></div>
+            </section>
 
-      </section>
+            <section class="panel watch-panel" id="markets">
+              <div class="panel-heading"><div><h2>Markets</h2><p>Select an instrument to view its chart</p></div></div>
+              <div class="watchlist" id="watchlist"></div>
+            </section>
+          </div>
 
-      <section class="trading-grid">
+          <section class="panel order-panel" aria-label="Place a demo order">
+            <div class="panel-heading"><div><h2>New order</h2><p>Set up a simulated position</p></div></div>
+            <div class="order-form">
+              <div class="order-tabs" role="group" aria-label="Position direction">
+                <button class="buy-active" id="longTab" type="button">Buy / Long</button>
+                <button id="shortTab" type="button">Sell / Short</button>
+              </div>
 
-        <div class="chart-panel">
+              <div class="field">
+                <label class="field-heading" for="tradeAmount"><span>Amount</span><small>Available: <span id="availableHint">KSh 100,000.00</span></small></label>
+                <div class="input-wrap"><input id="tradeAmount" type="number" min="100" step="100" value="5000" inputmode="decimal"><span class="input-suffix">KSh</span></div>
+                <div class="quick-amounts">
+                  <button type="button" data-amount="1000">1,000</button><button type="button" data-amount="2500">2,500</button><button type="button" data-amount="5000">5,000</button><button type="button" data-amount="10000">10,000</button>
+                </div>
+              </div>
 
-          <div class="chart-header">
-            <div>
-              <span class="muted">SELECTED ASSET</span>
-              <h2 id="assetName">XAU/USD</h2>
-              <span class="asset-description">Gold / US Dollar</span>
+              <div class="field">
+                <label class="field-heading" for="leverage"><span>Leverage</span><small>Demo only</small></label>
+                <select id="leverage"><option value="1">1×</option><option value="2">2×</option><option value="5" selected>5×</option><option value="10">10×</option></select>
+              </div>
+
+              <div class="risk-row">
+                <div class="field">
+                  <label class="field-heading" for="stopLoss"><span>Stop loss</span></label>
+                  <div class="input-wrap"><input id="stopLoss" type="number" min="0" placeholder="Optional" inputmode="decimal"><span class="input-suffix">KSh</span></div>
+                </div>
+                <div class="field">
+                  <label class="field-heading" for="takeProfit"><span>Take profit</span></label>
+                  <div class="input-wrap"><input id="takeProfit" type="number" min="0" placeholder="Optional" inputmode="decimal"><span class="input-suffix">KSh</span></div>
+                </div>
+              </div>
+
+              <div class="order-preview">
+                <div class="preview-row"><span>Market price</span><strong id="previewPrice">2,654.28</strong></div>
+                <div class="preview-row"><span>Position size</span><strong id="previewSize">KSh 25,000.00</strong></div>
+                <div class="preview-row"><span>Margin used</span><strong id="previewMargin">KSh 5,000.00</strong></div>
+              </div>
+
+              <button class="place-order" id="placeOrder" type="button">Buy XAU/USD</button>
+              <p class="order-disclaimer">Demo order only. Prices are simulated and may not reflect real markets.</p>
             </div>
-
-            <div class="price-box">
-              <strong id="marketPrice">2,654.28</strong>
-              <span id="priceChange">+0.42%</span>
-            </div>
-          </div>
-
-          <div class="chart-toolbar">
-            <select id="assetSelect" onchange="changeAsset()">
-              <option value="XAU/USD">XAU/USD</option>
-              <option value="EUR/USD">EUR/USD</option>
-              <option value="GBP/USD">GBP/USD</option>
-              <option value="BTC/USD">BTC/USD</option>
-            </select>
-
-            <div class="chart-actions">
-              <button onclick="zoomChart(1)">＋</button>
-              <button onclick="zoomChart(-1)">－</button>
-            </div>
-          </div>
-
-          <div class="chart-container">
-            <canvas id="tradingChart"></canvas>
-          </div>
-
-          <div class="chart-footer">
-            <span>Live-looking simulated chart</span>
-            <span>Practice mode only</span>
-          </div>
-
+          </section>
         </div>
 
-        <div class="trade-panel">
-
-          <h2>Place Trade</h2>
-          <p class="muted">Set your practice trade details.</p>
-
-          <div class="field-group">
-            <label>Account Mode</label>
-            <div class="mode-selector">
-              <button class="mode-btn active" id="demoMode"
-                onclick="setMode('demo')">DEMO</button>
-
-              <button class="mode-btn" id="realMode"
-                onclick="setMode('real')">REAL</button>
-            </div>
+        <section class="panel positions-panel" id="positions">
+          <div class="panel-heading">
+            <div class="section-heading"><div><h2>Open positions</h2><p>Unrealized P/L updates with the simulated market</p></div></div>
+            <span class="count-badge" id="positionBadge">0</span>
           </div>
-
-          <div class="field-group">
-            <label for="tradeAmount">Trade Amount (KSh)</label>
-            <input id="tradeAmount" type="number" value="100"
-              min="1" placeholder="Enter amount">
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>Market</th><th>Direction</th><th>Amount</th><th>Leverage</th><th>Entry price</th><th>Mark price</th><th>Unrealized P/L</th><th></th></tr></thead>
+              <tbody id="positionsBody"></tbody>
+            </table>
           </div>
+          <div class="empty-state" id="positionsEmpty"><strong>No open positions</strong>Place a demo order to see it here.</div>
+        </section>
 
-          <div class="quick-amounts">
-            <button onclick="setAmount(10)">10</button>
-            <button onclick="setAmount(25)">25</button>
-            <button onclick="setAmount(50)">50</button>
-            <button onclick="setAmount(100)">100</button>
-          </div>
+        <section class="panel activity-panel" id="activity">
+          <div class="panel-heading"><div><h2>Recent activity</h2><p>Your latest closed demo positions</p></div></div>
+          <div class="activity-list" id="activityList"></div>
+          <div class="empty-state" id="activityEmpty"><strong>Nothing to show yet</strong>Closed positions will appear here.</div>
+        </section>
 
-          <div class="field-group">
-            <label for="expiryTime">Trade Duration</label>
-            <select id="expiryTime">
-              <option value="30">30 Seconds</option>
-              <option value="60">1 Minute</option>
-              <option value="180">3 Minutes</option>
-              <option value="300">5 Minutes</option>
-            </select>
-          </div>
-
-          <div class="field-group">
-            <label for="takeProfit">Take Profit (optional)</label>
-            <input id="takeProfit" type="number" placeholder="Enter target">
-          </div>
-
-          <div class="field-group">
-            <label for="stopLoss">Stop Loss (optional)</label>
-            <input id="stopLoss" type="number" placeholder="Enter limit">
-          </div>
-
-          <div class="payout-info">
-            <span>Illustrative payout rate</span>
-            <strong>82%</strong>
-          </div>
-
-          <div class="trade-buttons">
-            <button class="buy-btn" onclick="placeTrade('BUY')">
-              BUY
-            </button>
-
-            <button class="sell-btn" onclick="placeTrade('SELL')">
-              SELL
-            </button>
-          </div>
-
-          <p class="trade-note">
-            All trades are simulated. No real-money trading is enabled.
-          </p>
-
-        </div>
-
-      </section>
-
-      <section class="current-trade-panel">
-
-        <div class="section-heading">
-          <div>
-            <h2>Current Trade</h2>
-            <p class="muted">Your active practice trade appears here.</p>
-          </div>
-
-          <span class="trade-count" id="tradeStatus">No active trade</span>
-        </div>
-
-        <div class="trade-details" id="currentTrade">
-          <div class="empty-state">
-            <span>📉</span>
-            <p>No active trade at the moment.</p>
-          </div>
-        </div>
-
-      </section>
-
-      <section class="history-panel">
-
-        <div class="section-heading">
-          <div>
-            <h2>Recent Practice Trades</h2>
-            <p class="muted">A record of simulated trades.</p>
-          </div>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Asset</th>
-                <th>Direction</th>
-                <th>Amount</th>
-                <th>Duration</th>
-                <th>Result</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-
-            <tbody id="tradeHistory">
-              <tr>
-                <td colspan="6" class="empty-table">
-                  No practice trades yet.
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-      </section>
-
-    </main>
-
+        <footer>
+          <strong>Simulation notice:</strong> PATAPESA on this page is a demo trading interface. Prices, balances, orders, and performance are simulated in your browser and are not live financial data or real-money transactions. No brokerage, exchange, or payment service is connected.
+        </footer>
+      </main>
+    </div>
   </div>
-
-</div>
-
-<section class="admin-section" id="adminPanel" style="display:none;">
-
-  <div class="admin-header">
-    <div>
-      <span class="admin-label">PATAPESA MANAGEMENT</span>
-      <h2>Admin Control Panel</h2>
-      <p>Manage demo accounts and review platform activity.</p>
-    </div>
-
-    <span class="admin-status">ADMIN MODE</span>
-  </div>
-
-  <div class="admin-login" id="adminLogin">
-    <h3>Admin Authentication</h3>
-    <p>Enter your admin access code to continue.</p>
-
-    <input type="password" id="adminPasscode"
-      placeholder="Enter admin access code">
-
-    <button onclick="adminLogin()">Access Control Panel</button>
-
-    <p id="adminLoginMessage" class="admin-message"></p>
-  </div>
-
-  <div id="adminDashboard" style="display:none;">
-
-    <div class="admin-summary">
-
-      <div class="admin-card">
-        <span>Total Demo Users</span>
-        <strong id="adminTotalUsers">0</strong>
-      </div>
-
-      <div class="admin-card">
-        <span>Total Demo Balance</span>
-        <strong id="adminTotalBalance">KSh 0.00</strong>
-      </div>
-
-      <div class="admin-card">
-        <span>Practice Trades</span>
-        <strong id="adminTotalTrades">0</strong>
-      </div>
-
-      <div class="admin-card">
-        <span>Deposit Records</span>
-        <strong id="adminTotalDeposits">0</strong>
-      </div>
-
-    </div>
-
-    <div class="admin-tabs">
-      <button class="admin-tab active"
-        onclick="showAdminTab('overview', this)">Overview</button>
-
-      <button class="admin-tab"
-        onclick="showAdminTab('deposits', this)">Deposits</button>
-
-      <button class="admin-tab"
-        onclick="showAdminTab('users', this)">Users & Balances</button>
-
-      <button class="admin-tab"
-        onclick="showAdminTab('gateways', this)">Payment Settings</button>
-
-      <button class="admin-tab"
-        onclick="showAdminTab('settings', this)">Platform Settings</button>
-
-    </div>
-
-    <!-- OVERVIEW -->
-
-    <div class="admin-content" id="admin-overview">
-
-      <h3>Platform Overview</h3>
-
-      <p class="muted">
-        This dashboard manages simulated account information.
-        It does not verify or process real payments.
-      </p>
-
-      <div class="admin-notice">
-        <strong>Demo environment</strong>
-        <p>
-          Deposit entries and account balances shown here are
-          demonstration records, not confirmed financial transactions.
-        </p>
-      </div>
-
-      <div class="admin-overview-grid">
-
-        <div class="overview-item">
-          <span>Platform</span>
-          <strong>PATAPESA</strong>
-        </div>
-
-        <div class="overview-item">
-          <span>Currency</span>
-          <strong>KES (KSh)</strong>
-        </div>
-
-        <div class="overview-item">
-          <span>Trading Mode</span>
-          <strong>Simulation</strong>
-        </div>
-
-        <div class="overview-item">
-          <span>Real Trading</span>
-          <strong>Disabled</strong>
-        </div>
-
-      </div>
-
-    </div>
-
-    <!-- DEPOSITS -->
-
-    <div class="admin-content" id="admin-deposits" style="display:none;">
-
-      <h3>Deposit Records</h3>
-
-      <p class="muted">
-        Review sample deposit records entered in this demo interface.
-      </p>
-
-      <div class="admin-filter-row">
-
-        <input type="text" id="depositSearch"
-          placeholder="Search phone or reference"
-          oninput="filterDeposits()">
-
-        <select id="depositDateFilter" onchange="filterDeposits()">
-          <option value="all">All records</option>
-          <option value="today">Today</option>
-          <option value="week">Last 7 days</option>
-          <option value="month">Last 30 days</option>
-        </select>
-
-      </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Phone</th>
-              <th>Amount</th>
-              <th>Reference</th>
-              <th>Date & Time</th>
-              <th>Record Type</th>
-            </tr>
-          </thead>
-
-          <tbody id="depositTable">
-            <tr>
-              <td colspan="5" class="empty-table">
-                No sample deposit records.
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="admin-add-record">
-
-        <h4>Add Sample Deposit Record</h4>
-
-        <div class="admin-form-grid">
-
-          <input type="tel" id="depositPhone"
-            placeholder="Phone number">
-
-          <input type="number" id="depositAmount"
-            placeholder="Amount in KSh">
-
-          <input type="text" id="depositReference"
-            placeholder="Reference">
-
-        </div>
-
-        <button onclick="addSampleDeposit()">
-          Add Sample Record
-        </button>
-
-        <p class="muted">
-          Adding a sample record does not confirm receipt of money.
-        </p>
-
-      </div>
-
-    </div>
-
-    <!-- USERS AND DEMO BALANCES -->
-
-    <div class="admin-content" id="admin-users" style="display:none;">
-
-      <h3>Users & Demo Balances</h3>
-
-      <p class="muted">
-        Manage virtual practice balances for demo accounts.
-      </p>
-
-      <div class="admin-add-record">
-
-        <h4>Create Demo User</h4>
-
-        <div class="admin-form-grid">
-
-          <input type="text" id="newUserName"
-            placeholder="User name">
-
-          <input type="tel" id="newUserPhone"
-            placeholder="Phone number">
-
-          <input type="number" id="newUserBalance"
-            placeholder="Starting demo balance"
-            value="10000">
-
-        </div>
-
-        <button onclick="addDemoUser()">Create Demo User</button>
-
-      </div>
-
-      <div class="admin-filter-row">
-        <input type="text" id="userSearch"
-          placeholder="Search user name or phone"
-          oninput="filterUsers()">
-      </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>User</th>
-              <th>Phone</th>
-              <th>Demo Balance</th>
-              <th>Account Type</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-
-          <tbody id="userTable">
-            <tr>
-              <td colspan="5" class="empty-table">
-                No demo users added yet.
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="admin-add-record">
-
-        <h4>Update Demo Balance</h4>
-
-        <div class="admin-form-grid">
-
-          <input type="text" id="balanceUserPhone"
-            placeholder="User phone number">
-
-          <input type="number" id="balanceAmount"
-            placeholder="New demo balance">
-
-        </div>
-
-        <button onclick="updateDemoBalance()">
-          Update Demo Balance
-        </button>
-
-      </div>
-
-    </div>
-
-    <!-- PAYMENT SETTINGS -->
-
-    <div class="admin-content" id="admin-gateways"
-      style="display:none;">
-
-      <h3>Payment Gateway Settings</h3>
-
-      <p class="muted">
-        Configuration preview only. No payments are processed here.
-      </p>
-
-      <div class="gateway-card">
-
-        <div class="gateway-heading">
-          <strong>PayHero</strong>
-          <span class="gateway-badge">Configuration preview</span>
-        </div>
-
-        <label>PayHero Merchant / Account ID</label>
-        <input type="text" id="payheroMerchant"
-          placeholder="Enter merchant ID">
-
-        <label>Payment Callback URL</label>
-        <input type="url" id="payheroCallback"
-          placeholder="https://your-domain.com/callback">
-
-        <label>Gateway Status</label>
-        <select id="payheroStatus">
-          <option value="disabled">Disabled</option>
-          <option value="configured">Configured for testing</option>
-        </select>
-
-      </div>
-
-      <div class="gateway-card">
-
-        <div class="gateway-heading">
-          <strong>Lipwa Solutions</strong>
-          <span class="gateway-badge">Configuration preview</span>
-        </div>
-
-        <label>Merchant / Account ID</label>
-        <input type="text" id="lipwaMerchant"
-          placeholder="Enter merchant ID">
-
-        <label>Payment Callback URL</label>
-        <input type="url" id="lipwaCallback"
-          placeholder="https://your-domain.com/callback">
-
-        <label>Gateway Status</label>
-        <select id="lipwaStatus">
-          <option value="disabled">Disabled</option>
-          <option value="configured">Configured for testing</option>
-        </select>
-
-      </div>
-
-      <p class="admin-notice">
-        Never enter secret API keys into this HTML file.
-        Real payment integration requires a secure server and
-        verification from the payment provider.
-      </p>
-
-    </div>
-
-    <!-- PLATFORM SETTINGS -->
-
-    <div class="admin-content" id="admin-settings"
-      style="display:none;">
-
-      <h3>Platform Settings</h3>
-
-      <div class="settings-card">
-
-        <label>Platform Name</label>
-        <input type="text" id="platformName" value="PATAPESA">
-
-        <label>Currency</label>
-        <input type="text" id="platformCurrency"
-          value="KSh">
-
-        <label>Default New User Demo Balance</label>
-        <input type="number" id="defaultDemoBalance"
-          value="10000">
-
-        <label>Chart Speed</label>
-        <select id="chartSpeed">
-          <option value="slow">Slow</option>
-          <option value="medium" selected>Medium</option>
-          <option value="fast">Fast</option>
-        </select>
-
-        <label>Practice Payout Display</label>
-        <input type="number" id="practicePayout"
-          value="82" min="0" max="100">
-
-        <label>Real Trading</label>
-        <select id="realTradingStatus">
-          <option value="disabled">Disabled</option>
-        </select>
-
-      </div>
-
-      <div class="admin-notice">
-        Practice settings affect the demo interface only.
-        They must not be used to manipulate real trading outcomes.
-      </div>
-
-    </div>
-
-    <!-- ONE GENERAL UPDATE BUTTON -->
-
-    <div class="admin-update-area">
-      <button class="general-update-btn"
-        onclick="saveAdminSettings()">
-        GENERAL UPDATE
-      </button>
-
-      <p id="adminUpdateMessage" class="admin-message"></p>
-    </div>
-
-  </div>
-
-</section>
-
-<script>
-/* =================================
-   PATAPESA DEMO APPLICATION
-================================= */
-
-const STORAGE_KEY = "patapesa_demo_v1";
-
-let appData = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
-  balance: 10000,
-  users: [],
-  deposits: [],
-  trades: [],
-  todayResult: 0,
-  settings: {
-    platformName: "PATAPESA",
-    currency: "KSh",
-    defaultDemoBalance: 10000,
-    chartSpeed: "medium",
-    practicePayout: 82
-  }
-};
-
-let activeTrade = null;
-let chartZoom = 1;
-let chartTimer = null;
-let chartPrice = 2654.28;
-let chartCandles = [];
-let currentMode = "demo";
-
-/* =================================
-   SAVE AND DISPLAY
-================================= */
-
-function saveData() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-}
-
-function money(value) {
-  return "KSh " + Number(value || 0).toLocaleString("en-KE", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  });
-}
-
-function updateDashboard() {
-  document.getElementById("accountBalance").textContent =
-    money(appData.balance);
-
-  document.getElementById("demoBalanceCard").textContent =
-    money(appData.balance);
-
-  document.getElementById("openTrades").textContent =
-    activeTrade ? "1" : "0";
-
-  document.getElementById("todayResult").textContent =
-    money(appData.todayResult);
-
-  document.getElementById("adminTotalUsers").textContent =
-    appData.users.length;
-
-  document.getElementById("adminTotalBalance").textContent =
-    money(appData.users.reduce((sum, user) => sum + user.balance, 0));
-
-  document.getElementById("adminTotalTrades").textContent =
-    appData.trades.length;
-
-  document.getElementById("adminTotalDeposits").textContent =
-    appData.deposits.length;
-
-  renderTradeHistory();
-  renderUsers();
-  renderDeposits();
-}
-
-/* =================================
-   NOTIFICATIONS
-================================= */
-
-function showToast(message) {
-  let toast = document.getElementById("patapesaToast");
-
-  if (!toast) {
-    toast = document.createElement("div");
-    toast.id = "patapesaToast";
-    toast.style.cssText =
-      "position:fixed;bottom:25px;left:50%;transform:translateX(-50%);" +
-      "background:#20252d;color:white;padding:13px 22px;" +
-      "border-radius:9px;z-index:99999;box-shadow:0 5px 20px #0008;";
-    document.body.appendChild(toast);
-  }
-
-  toast.textContent = message;
-  toast.style.display = "block";
-
-  clearTimeout(toast.hideTimer);
-  toast.hideTimer = setTimeout(() => {
-    toast.style.display = "none";
-  }, 2800);
-}
-
-/* =================================
-   CHART
-================================= */
-
-const chartCanvas = document.getElementById("tradingChart");
-const chartContext = chartCanvas.getContext("2d");
-
-function initializeChart() {
-  chartCandles = [];
-
-  let price = chartPrice;
-
-  for (let i = 0; i < 45; i++) {
-    let open = price;
-    let close = open + (Math.random() - 0.48) * 3;
-    let high = Math.max(open, close) + Math.random() * 2;
-    let low = Math.min(open, close) - Math.random() * 2;
-
-    chartCandles.push({ open, close, high, low });
-    price = close;
-  }
-
-  drawChart();
-}
-
-function drawChart() {
-  const width = chartCanvas.clientWidth;
-  const height = chartCanvas.clientHeight;
-
-  if (!width || !height) return;
-
-  const ratio = window.devicePixelRatio || 1;
-
-  chartCanvas.width = width * ratio;
-  chartCanvas.height = height * ratio;
-
-  chartContext.setTransform(ratio, 0, 0, ratio, 0, 0);
-  chartContext.clearRect(0, 0, width, height);
-
-  chartContext.strokeStyle = "#252c36";
-  chartContext.lineWidth = 1;
-
-  for (let i = 0; i < 5; i++) {
-    let y = (height / 5) * i;
-    chartContext.beginPath();
-    chartContext.moveTo(0, y);
-    chartContext.lineTo(width, y);
-    chartContext.stroke();
-  }
-
-  const visible = Math.max(
-    10,
-    Math.min(chartCandles.length, Math.floor(45 / chartZoom))
-  );
-
-  const candles = chartCandles.slice(-visible);
-  const step = width / visible;
-
-  let min = Math.min(...candles.map(c => c.low));
-  let max = Math.max(...candles.map(c => c.high));
-  let range = max - min || 1;
-
-  function yPosition(value) {
-    return height - ((value - min) / range) * (height - 25) - 12;
-  }
-
-  candles.forEach((candle, index) => {
-    const x = index * step + step / 2;
-    const up = candle.close >= candle.open;
-    const candleColor = up ? "#16c784" : "#ea3943";
-
-    chartContext.strokeStyle = candleColor;
-    chartContext.fillStyle = candleColor;
-
-    chartContext.beginPath();
-    chartContext.moveTo(x, yPosition(candle.high));
-    chartContext.lineTo(x, yPosition(candle.low));
-    chartContext.stroke();
-
-    const top = yPosition(Math.max(candle.open, candle.close));
-    const bottom = yPosition(Math.min(candle.open, candle.close));
-
-    chartContext.fillRect(
-      x - Math.max(2, step * 0.27),
-      top,
-      Math.max(3, step * 0.54),
-      Math.max(2, bottom - top)
-    );
-  });
-}
-
-function zoomChart(direction) {
-  chartZoom = Math.max(0.5, Math.min(3, chartZoom + direction * 0.25));
-  drawChart();
-}
-
-function changeAsset() {
-  const asset = document.getElementById("assetSelect").value;
-
-  document.getElementById("assetName").textContent = asset;
-
-  const prices = {
-    "XAU/USD": 2654.28,
-    "EUR/USD": 1.0842,
-    "GBP/USD": 1.2715,
-    "BTC/USD": 97500
-  };
-
-  chartPrice = prices[asset];
-  document.getElementById("marketPrice").textContent =
-    chartPrice.toLocaleString("en-US", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    "use strict";
+
+    const STORAGE_KEY = "patapesa_terminal_v2";
+    const instruments = {
+      "XAU/USD": { label: "Gold / US Dollar", icon: "Au", price: 2654.28, volatility: 0.00019 },
+      "EUR/USD": { label: "Euro / US Dollar", icon: "€", price: 1.0842, volatility: 0.00011 },
+      "GBP/USD": { label: "Pound / US Dollar", icon: "£", price: 1.2715, volatility: 0.00013 },
+      "BTC/USD": { label: "Bitcoin / US Dollar", icon: "₿", price: 97500, volatility: 0.00038 }
+    };
+    const histories = {};
+    const changes = {};
+    const baselinePrices = {};
+    let selectedAsset = "XAU/USD";
+    let selectedSide = "long";
+    let chartPoints = 24;
+    let toastTimer;
+    let appState = loadState();
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (saved && Number.isFinite(saved.balance) && Array.isArray(saved.positions) && Array.isArray(saved.history)) {
+          return {
+            balance: Math.max(0, saved.balance),
+            positions: saved.positions.filter(position =>
+              position && typeof position.id === "string" &&
+              instruments[position.asset] && Number.isFinite(position.amount) &&
+              Number.isFinite(position.entry) && Number.isFinite(position.leverage)
+            ),
+            history: saved.history.slice(0, 20).filter(trade => trade && instruments[trade.asset] && Number.isFinite(trade.pnl)),
+            dayStart: Number.isFinite(saved.dayStart) ? saved.dayStart : Date.now()
+          };
+        }
+      } catch (error) {
+        console.warn("Could not load saved demo trading data.", error);
+      }
+      return { balance: 100000, positions: [], history: [], dayStart: Date.now() };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (error) {
+        showToast("Your browser could not save this demo session.");
+        console.error("Could not save demo trading data.", error);
+      }
+    }
+
+    function money(value) {
+      return "KSh " + Number(value || 0).toLocaleString("en-KE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function priceText(asset, value) {
+      const digits = asset === "BTC/USD" ? 2 : asset === "XAU/USD" ? 2 : 4;
+      return Number(value).toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+    }
+
+    function positionPnl(position) {
+      const move = (instruments[position.asset].price - position.entry) / position.entry;
+      return Math.max(-position.amount, move * position.amount * position.leverage * (position.side === "long" ? 1 : -1));
+    }
+
+    function totalUnrealized() {
+      return appState.positions.reduce((sum, position) => sum + positionPnl(position), 0);
+    }
+
+    function dailyPnl() {
+      const since = new Date(appState.dayStart);
+      const closed = appState.history
+        .filter(trade => new Date(trade.closedAt) >= since)
+        .reduce((sum, trade) => sum + trade.pnl, 0);
+      return closed + totalUnrealized();
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("visible");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("visible"), 2800);
+    }
+
+    function updateSummary() {
+      const unrealized = totalUnrealized();
+      const daily = dailyPnl();
+      document.getElementById("equityValue").textContent = money(appState.balance + appState.positions.reduce((sum, position) => sum + position.amount, 0) + unrealized);
+      document.getElementById("balanceValue").textContent = money(appState.balance);
+      document.getElementById("availableHint").textContent = money(appState.balance);
+      document.getElementById("positionCount").textContent = String(appState.positions.length);
+      const dailyElement = document.getElementById("dailyPnl");
+      dailyElement.textContent = money(daily);
+      dailyElement.classList.toggle("positive", daily >= 0);
+      dailyElement.classList.toggle("negative", daily < 0);
+      document.getElementById("positionBadge").textContent = String(appState.positions.length);
+    }
+
+    function drawChart() {
+      const canvas = document.getElementById("priceChart");
+      const bounds = canvas.getBoundingClientRect();
+      if (!bounds.width || !bounds.height) return;
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = Math.round(bounds.width * ratio);
+      canvas.height = Math.round(bounds.height * ratio);
+      const context = canvas.getContext("2d");
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      const width = bounds.width;
+      const height = bounds.height;
+      const pad = { top: 12, right: 65, bottom: 21, left: 8 };
+      const graphWidth = width - pad.left - pad.right;
+      const graphHeight = height - pad.top - pad.bottom;
+      const points = (histories[selectedAsset] || []).slice(-chartPoints);
+      if (points.length < 2) return;
+      const min = Math.min(...points) - (Math.max(...points) - Math.min(...points)) * 0.15;
+      const max = Math.max(...points) + (Math.max(...points) - Math.min(...points)) * 0.15;
+      const range = max - min || Math.abs(max) * 0.001 || 1;
+      const x = index => pad.left + index / (points.length - 1) * graphWidth;
+      const y = value => pad.top + (max - value) / range * graphHeight;
+      context.clearRect(0, 0, width, height);
+      context.font = "10px system-ui, sans-serif";
+      context.textAlign = "left";
+      for (let row = 0; row <= 4; row++) {
+        const lineY = pad.top + graphHeight * row / 4;
+        context.beginPath();
+        context.strokeStyle = "#202c40";
+        context.setLineDash([3, 5]);
+        context.moveTo(pad.left, lineY);
+        context.lineTo(width - pad.right + 4, lineY);
+        context.stroke();
+        context.setLineDash([]);
+        const labelPrice = max - range * row / 4;
+        context.fillStyle = "#728099";
+        context.fillText(priceText(selectedAsset, labelPrice), width - pad.right + 11, lineY + 3);
+      }
+      const rising = points[points.length - 1] >= points[0];
+      const color = rising ? "#28d49a" : "#fb7185";
+      const gradient = context.createLinearGradient(0, pad.top, 0, height - pad.bottom);
+      gradient.addColorStop(0, rising ? "#28d49a35" : "#fb718535");
+      gradient.addColorStop(1, rising ? "#28d49a00" : "#fb718500");
+      context.beginPath();
+      points.forEach((point, index) => {
+        if (index === 0) context.moveTo(x(index), y(point));
+        else context.lineTo(x(index), y(point));
+      });
+      context.lineTo(x(points.length - 1), height - pad.bottom);
+      context.lineTo(x(0), height - pad.bottom);
+      context.closePath();
+      context.fillStyle = gradient;
+      context.fill();
+      context.beginPath();
+      points.forEach((point, index) => {
+        if (index === 0) context.moveTo(x(index), y(point));
+        else context.lineTo(x(index), y(point));
+      });
+      context.strokeStyle = color;
+      context.lineWidth = 2;
+      context.lineJoin = "round";
+      context.stroke();
+      const lastX = x(points.length - 1);
+      const lastY = y(points[points.length - 1]);
+      context.beginPath();
+      context.arc(lastX, lastY, 3.5, 0, Math.PI * 2);
+      context.fillStyle = color;
+      context.fill();
+      context.fillStyle = "#a9b5c9";
+      context.textAlign = "center";
+      context.fillText("−1h", pad.left + 18, height - 5);
+      context.fillText("Now", width - pad.right - 5, height - 5);
+    }
+
+    function renderMarket() {
+      const info = instruments[selectedAsset];
+      const move = changes[selectedAsset] || 0;
+      document.getElementById("assetName").textContent = selectedAsset;
+      document.getElementById("assetDescription").textContent = info.label;
+      document.getElementById("assetIcon").textContent = info.icon;
+      document.getElementById("marketPrice").textContent = priceText(selectedAsset, info.price);
+      const changeEl = document.getElementById("marketChange");
+      changeEl.textContent = (move >= 0 ? "+" : "") + move.toFixed(2) + "%";
+      changeEl.className = move >= 0 ? "positive" : "negative";
+      document.getElementById("previewPrice").textContent = priceText(selectedAsset, info.price);
+      document.getElementById("placeOrder").textContent = (selectedSide === "long" ? "Buy " : "Sell ") + selectedAsset;
+      document.getElementById("placeOrder").classList.toggle("sell-order", selectedSide === "short");
+      renderWatchlist();
+      drawChart();
+    }
+
+    function renderWatchlist() {
+      const watchlist = document.getElementById("watchlist");
+      watchlist.innerHTML = Object.entries(instruments).map(([asset, info]) => {
+        const change = changes[asset] || 0;
+        return `<button type="button" class="watch-row${asset === selectedAsset ? " selected" : ""}" data-asset="${asset}" aria-pressed="${asset === selectedAsset}">
+          <span class="watch-name"><strong>${asset}</strong><span>${info.label}</span></span>
+          <span class="watch-price"><strong>${priceText(asset, info.price)}</strong><span>Simulated</span></span>
+          <span class="watch-change ${change >= 0 ? "positive" : "negative"}">${change >= 0 ? "+" : ""}${change.toFixed(2)}%</span>
+        </button>`;
+      }).join("");
+    }
+
+    function updateOrderPreview() {
+      const amount = Number(document.getElementById("tradeAmount").value);
+      const leverage = Number(document.getElementById("leverage").value);
+      const validAmount = Number.isFinite(amount) && amount > 0 ? amount : 0;
+      document.getElementById("previewSize").textContent = money(validAmount * leverage);
+      document.getElementById("previewMargin").textContent = money(validAmount);
+      document.getElementById("placeOrder").disabled = validAmount < 100 || validAmount > appState.balance;
+      document.getElementById("placeOrder").style.opacity = document.getElementById("placeOrder").disabled ? ".55" : "1";
+    }
+
+    function renderPositions() {
+      const body = document.getElementById("positionsBody");
+      const empty = document.getElementById("positionsEmpty");
+      empty.hidden = appState.positions.length > 0;
+      if (!appState.positions.length) {
+        body.innerHTML = "";
+        return;
+      }
+      body.innerHTML = appState.positions.map(position => {
+        const pnl = positionPnl(position);
+        return `<tr>
+          <td><strong>${position.asset}</strong></td>
+          <td><span class="side-pill ${position.side}">${position.side === "long" ? "LONG" : "SHORT"}</span></td>
+          <td>${money(position.amount)}</td>
+          <td>${position.leverage}×</td>
+          <td>${priceText(position.asset, position.entry)}</td>
+          <td>${priceText(position.asset, instruments[position.asset].price)}</td>
+          <td class="${pnl >= 0 ? "positive" : "negative"}">${pnl >= 0 ? "+" : ""}${money(pnl)}</td>
+          <td><button class="close-btn" type="button" data-close="${position.id}">Close</button></td>
+        </tr>`;
+      }).join("");
+    }
+
+    function renderActivity() {
+      const list = document.getElementById("activityList");
+      const empty = document.getElementById("activityEmpty");
+      empty.hidden = appState.history.length > 0;
+      list.innerHTML = appState.history.slice(0, 8).map(trade => {
+        const date = new Date(trade.closedAt);
+        const direction = trade.side === "long" ? "Long" : "Short";
+        return `<div class="activity-row">
+          <div class="activity-left"><strong>${trade.asset} · ${direction}</strong><span>${date.toLocaleString("en-KE", { dateStyle: "medium", timeStyle: "short" })}</span></div>
+          <div class="activity-right"><strong class="${trade.pnl >= 0 ? "positive" : "negative"}">${trade.pnl >= 0 ? "+" : ""}${money(trade.pnl)}</strong><span>Closed at ${priceText(trade.asset, trade.exit)}</span></div>
+        </div>`;
+      }).join("");
+    }
+
+    function renderAll() {
+      updateSummary();
+      renderPositions();
+      renderActivity();
+      updateOrderPreview();
+    }
+
+    function placeOrder() {
+      const amount = Number(document.getElementById("tradeAmount").value);
+      const leverage = Number(document.getElementById("leverage").value);
+      const stopLoss = Number(document.getElementById("stopLoss").value);
+      const takeProfit = Number(document.getElementById("takeProfit").value);
+      if (!Number.isFinite(amount) || amount < 100) {
+        showToast("Enter an amount of at least KSh 100.");
+        return;
+      }
+      if (amount > appState.balance) {
+        showToast("Your available demo balance is too low for this order.");
+        return;
+      }
+      if (document.getElementById("stopLoss").value && (!Number.isFinite(stopLoss) || stopLoss <= 0)) {
+        showToast("Stop loss must be a positive KSh amount.");
+        return;
+      }
+      if (document.getElementById("takeProfit").value && (!Number.isFinite(takeProfit) || takeProfit <= 0)) {
+        showToast("Take profit must be a positive KSh amount.");
+        return;
+      }
+      if (stopLoss > 0 && takeProfit > 0 && stopLoss >= takeProfit) {
+        showToast("Take profit must be higher than stop loss.");
+        return;
+      }
+      const position = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        asset: selectedAsset,
+        side: selectedSide,
+        amount,
+        leverage,
+        entry: instruments[selectedAsset].price,
+        stopLoss: stopLoss || null,
+        takeProfit: takeProfit || null,
+        openedAt: new Date().toISOString()
+      };
+      appState.balance -= amount;
+      appState.positions.unshift(position);
+      saveState();
+      renderAll();
+      showToast(`${position.side === "long" ? "Long" : "Short"} demo position opened on ${position.asset}.`);
+    }
+
+    function closePosition(id, reason = "Closed") {
+      const index = appState.positions.findIndex(position => position.id === id);
+      if (index < 0) return;
+      const [position] = appState.positions.splice(index, 1);
+      const pnl = positionPnl(position);
+      appState.balance += position.amount + pnl;
+      appState.history.unshift({
+        asset: position.asset,
+        side: position.side,
+        pnl,
+        exit: instruments[position.asset].price,
+        closedAt: new Date().toISOString(),
+        reason
+      });
+      appState.history = appState.history.slice(0, 50);
+      saveState();
+      renderAll();
+      showToast(`${reason}: ${money(pnl)} ${pnl >= 0 ? "profit" : "loss"}.`);
+    }
+
+    function marketTick() {
+      Object.entries(instruments).forEach(([asset, info]) => {
+        const previous = info.price;
+        const scale = info.price * info.volatility;
+        const drift = (Math.random() - 0.49) * scale * 2;
+        info.price = Math.max(scale * 10, info.price + drift);
+        changes[asset] = ((info.price - baselinePrices[asset]) / baselinePrices[asset]) * 100;
+        if (!histories[asset]) histories[asset] = [];
+        histories[asset].push(info.price);
+        if (histories[asset].length > 120) histories[asset].shift();
+      });
+
+      const triggered = [];
+      appState.positions.forEach(position => {
+        const pnl = positionPnl(position);
+        if (pnl <= -position.amount) triggered.push([position.id, "Demo liquidation"]);
+        else if (position.stopLoss && pnl <= -position.stopLoss) triggered.push([position.id, "Stop loss triggered"]);
+        else if (position.takeProfit && pnl >= position.takeProfit) triggered.push([position.id, "Take profit reached"]);
+      });
+      triggered.forEach(([id, reason]) => closePosition(id, reason));
+      renderMarket();
+      renderAll();
+      document.getElementById("chartUpdated").textContent = "Updated " + new Date().toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
+
+    Object.entries(instruments).forEach(([asset, info]) => {
+      baselinePrices[asset] = info.price;
+      let value = info.price;
+      histories[asset] = Array.from({ length: 72 }, () => {
+        value += (Math.random() - 0.5) * info.price * info.volatility * 2;
+        return value;
+      });
+      info.price = value;
+      changes[asset] = 0;
     });
 
-  initializeChart();
-}
-
-function chartTick() {
-  const speed = appData.settings.chartSpeed;
-  const movement = speed === "slow" ? 0.5 :
-                   speed === "fast" ? 2.5 : 1.2;
-
-  let open = chartCandles.length
-    ? chartCandles[chartCandles.length - 1].close
-    : chartPrice;
-
-  let close = open + (Math.random() - 0.48) * movement;
-  let high = Math.max(open, close) + Math.random() * movement;
-  let low = Math.min(open, close) - Math.random() * movement;
-
-  chartCandles.push({ open, close, high, low });
-
-  if (chartCandles.length > 100) chartCandles.shift();
-
-  chartPrice = close;
-
-  document.getElementById("marketPrice").textContent =
-    chartPrice.toLocaleString("en-US", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
+    document.getElementById("watchlist").addEventListener("click", event => {
+      const button = event.target.closest("[data-asset]");
+      if (!button) return;
+      selectedAsset = button.dataset.asset;
+      renderMarket();
+      updateOrderPreview();
     });
 
-  drawChart();
-}
-
-function startChart() {
-  clearInterval(chartTimer);
-
-  const speed = appData.settings.chartSpeed;
-  const delay = speed === "slow" ? 1800 :
-                speed === "fast" ? 500 : 1000;
-
-  chartTimer = setInterval(chartTick, delay);
-}
-
-/* =================================
-   TRADE AMOUNT AND MODE
-================================= */
-
-function setAmount(amount) {
-  document.getElementById("tradeAmount").value = amount;
-}
-
-function setMode(mode) {
-  if (mode === "real") {
-    showToast("Real-money trading is not enabled.");
-    return;
-  }
-
-  currentMode = "demo";
-
-  document.getElementById("demoMode").classList.add("active");
-  document.getElementById("realMode").classList.remove("active");
-}
-
-/* =================================
-   DEMO BUY AND SELL
-================================= */
-
-function placeTrade(direction) {
-  if (currentMode !== "demo") {
-    showToast("Only demo trading is available.");
-    return;
-  }
-
-  if (activeTrade) {
-    showToast("Please wait for the current trade to finish.");
-    return;
-  }
-
-  const amount = Number(document.getElementById("tradeAmount").value);
-  const duration = Number(document.getElementById("expiryTime").value);
-
-  if (!Number.isFinite(amount) || amount <= 0) {
-    showToast("Enter a valid practice amount.");
-    return;
-  }
-
-  if (amount > appData.balance) {
-    showToast("Insufficient demo balance.");
-    return;
-  }
-
-  const asset = document.getElementById("assetSelect").value;
-  const startPrice = chartPrice;
-
-  appData.balance -= amount;
-  saveData();
-
-  activeTrade = {
-    direction,
-    amount,
-    duration,
-    asset,
-    startPrice,
-    startedAt: Date.now()
-  };
-
-  updateDashboard();
-  renderCurrentTrade();
-
-  showToast(direction + " practice trade started.");
-
-  activeTrade.timer = setInterval(updateCurrentTrade, 1000);
-}
-
-function renderCurrentTrade() {
-  if (!activeTrade) return;
-
-  const container = document.getElementById("currentTrade");
-
-  container.innerHTML = `
-    <div class="trade-live-card">
-      <div><span>Asset</span><strong>${activeTrade.asset}</strong></div>
-      <div><span>Direction</span><strong>${activeTrade.direction}</strong></div>
-      <div><span>Amount</span><strong>${money(activeTrade.amount)}</strong></div>
-      <div><span>Entry Price</span><strong>${activeTrade.startPrice.toFixed(2)}</strong></div>
-      <div><span>Time Remaining</span><strong id="tradeCountdown">--</strong></div>
-    </div>
-    <p class="trade-note">This is a simulated practice trade.</p>
-  `;
-
-  document.getElementById("tradeStatus").textContent = "Trade active";
-}
-
-function updateCurrentTrade() {
-  if (!activeTrade) return;
-
-  const elapsed = Math.floor((Date.now() - activeTrade.startedAt) / 1000);
-  const remaining = Math.max(0, activeTrade.duration - elapsed);
-
-  const countdown = document.getElementById("tradeCountdown");
-
-  if (countdown) countdown.textContent = remaining + " seconds";
-
-  if (remaining <= 0) finishTrade();
-}
-
-function finishTrade() {
-  if (!activeTrade) return;
-
-  clearInterval(activeTrade.timer);
-
-  const trade = activeTrade;
-
-  const priceDifference = chartPrice - trade.startPrice;
-
-  const won = trade.direction === "BUY"
-    ? priceDifference >= 0
-    : priceDifference < 0;
-
-  const result = won
-    ? trade.amount * Number(appData.settings.practicePayout) / 100
-    : -trade.amount;
-
-  if (won) {
-    appData.balance += trade.amount + result;
-  }
-
-  appData.todayResult += result;
-
-  appData.trades.unshift({
-    asset: trade.asset,
-    direction: trade.direction,
-    amount: trade.amount,
-    duration: trade.duration,
-    result,
-    status: won ? "Practice win" : "Practice loss",
-    date: new Date().toISOString()
-  });
-
-  activeTrade = null;
-
-  saveData();
-  updateDashboard();
-
-  document.getElementById("currentTrade").innerHTML = `
-    <div class="empty-state">
-      <span>✓</span>
-      <p>Practice trade completed.</p>
-    </div>
-  `;
-
-  document.getElementById("tradeStatus").textContent = "No active trade";
-
-  showToast("Practice trade completed: " + money(result));
-}
-
-/* =================================
-   TRADE HISTORY
-================================= */
-
-function renderTradeHistory() {
-  const table = document.getElementById("tradeHistory");
-
-  if (!table) return;
-
-  if (!appData.trades.length) {
-    table.innerHTML = `
-      <tr><td colspan="6" class="empty-table">
-        No practice trades yet.
-      </td></tr>`;
-    return;
-  }
-
-  table.innerHTML = appData.trades.slice(0, 30).map(trade => `
-    <tr>
-      <td>${trade.asset}</td>
-      <td>${trade.direction}</td>
-      <td>${money(trade.amount)}</td>
-      <td>${trade.duration}s</td>
-      <td>${money(trade.result)}</td>
-      <td>${trade.status}</td>
-    </tr>
-  `).join("");
-}
-
-/* =================================
-   ADMIN PANEL ACCESS
-================================= */
-
-let brandTapTimes = [];
-
-document.querySelector(".brand").addEventListener("click", () => {
-  const now = Date.now();
-
-  brandTapTimes = brandTapTimes.filter(time => now - time < 2500);
-  brandTapTimes.push(now);
-
-  if (brandTapTimes.length >= 6) {
-    brandTapTimes = [];
-    document.getElementById("adminPanel").style.display = "block";
-    document.getElementById("adminPanel").scrollIntoView({
-      behavior: "smooth"
+    document.querySelectorAll(".timeframes button").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".timeframes button").forEach(item => item.classList.remove("active"));
+        button.classList.add("active");
+        chartPoints = Number(button.dataset.range);
+        drawChart();
+      });
     });
-    showToast("Admin access screen opened.");
-  }
-});
 
-function adminLogin() {
-  const code = document.getElementById("adminPasscode").value;
-  const message = document.getElementById("adminLoginMessage");
+    document.querySelectorAll(".quick-amounts button").forEach(button => {
+      button.addEventListener("click", () => {
+        document.getElementById("tradeAmount").value = button.dataset.amount;
+        updateOrderPreview();
+      });
+    });
 
-  // Demo-only access code. Do not use for production security.
-  if (code === "1325") {
-    document.getElementById("adminLogin").style.display = "none";
-    document.getElementById("adminDashboard").style.display = "block";
+    document.getElementById("longTab").addEventListener("click", () => {
+      selectedSide = "long";
+      document.getElementById("longTab").className = "buy-active";
+      document.getElementById("shortTab").className = "";
+      renderMarket();
+    });
+    document.getElementById("shortTab").addEventListener("click", () => {
+      selectedSide = "short";
+      document.getElementById("longTab").className = "";
+      document.getElementById("shortTab").className = "sell-active";
+      renderMarket();
+    });
+    document.getElementById("placeOrder").addEventListener("click", placeOrder);
+    document.getElementById("tradeAmount").addEventListener("input", updateOrderPreview);
+    document.getElementById("leverage").addEventListener("change", updateOrderPreview);
+    document.getElementById("positionsBody").addEventListener("click", event => {
+      const button = event.target.closest("[data-close]");
+      if (button) closePosition(button.dataset.close);
+    });
+    document.getElementById("resetChart").addEventListener("click", () => {
+      Object.entries(instruments).forEach(([asset, info]) => {
+        histories[asset] = Array.from({ length: 72 }, () => info.price);
+        baselinePrices[asset] = info.price;
+        changes[asset] = 0;
+      });
+      renderMarket();
+    });
+    document.querySelectorAll(".side-nav a").forEach(link => {
+      link.addEventListener("click", () => {
+        document.querySelectorAll(".side-nav a").forEach(item => item.classList.remove("active"));
+        link.classList.add("active");
+      });
+    });
+    window.addEventListener("resize", drawChart);
 
-    updateDashboard();
-    showToast("Demo admin panel opened.");
-  } else {
-    message.textContent = "Incorrect access code.";
-  }
-}
-
-/* =================================
-   ADMIN TABS
-================================= */
-
-function showAdminTab(name, button) {
-  document.querySelectorAll(".admin-content").forEach(section => {
-    section.style.display = "none";
-  });
-
-  document.getElementById("admin-" + name).style.display = "block";
-
-  document.querySelectorAll(".admin-tab").forEach(tab => {
-    tab.classList.remove("active");
-  });
-
-  button.classList.add("active");
-}
-
-/* =================================
-   SAMPLE DEPOSIT RECORDS
-================================= */
-
-function addSampleDeposit() {
-  const phone = document.getElementById("depositPhone").value.trim();
-  const amount = Number(document.getElementById("depositAmount").value);
-  const reference = document.getElementById("depositReference").value.trim();
-
-  if (!phone || !reference || !Number.isFinite(amount) || amount <= 0) {
-    showToast("Enter valid sample deposit details.");
-    return;
-  }
-
-  appData.deposits.unshift({
-    phone,
-    amount,
-    reference,
-    date: new Date().toISOString(),
-    type: "Sample record"
-  });
-
-  saveData();
-  updateDashboard();
-
-  document.getElementById("depositPhone").value = "";
-  document.getElementById("depositAmount").value = "";
-  document.getElementById("depositReference").value = "";
-
-  showToast("Sample record added.");
-}
-
-function renderDeposits(records = appData.deposits) {
-  const table = document.getElementById("depositTable");
-
-  if (!table) return;
-
-  if (!records.length) {
-    table.innerHTML = `
-      <tr><td colspan="5" class="empty-table">
-        No sample deposit records.
-      </td></tr>`;
-    return;
-  }
-
-  table.innerHTML = records.map(record => `
-    <tr>
-      <td>${record.phone}</td>
-      <td>${money(record.amount)}</td>
-      <td>${record.reference}</td>
-      <td>${new Date(record.date).toLocaleString()}</td>
-      <td>${record.type}</td>
-    </tr>
-  `).join("");
-}
-
-function filterDeposits() {
-  const search = document.getElementById("depositSearch").value.toLowerCase();
-  const range = document.getElementById("depositDateFilter").value;
-  const now = Date.now();
-
-  let filtered = appData.deposits.filter(record => {
-    const matchesSearch =
-      record.phone.toLowerCase().includes(search) ||
-      record.reference.toLowerCase().includes(search);
-
-    const age = now - new Date(record.date).getTime();
-
-    const matchesDate =
-      range === "all" ||
-      (range === "today" && age < 86400000) ||
-      (range === "week" && age < 7 * 86400000) ||
-      (range === "month" && age < 30 * 86400000);
-
-    return matchesSearch && matchesDate;
-  });
-
-  renderDeposits(filtered);
-}
-
-/* =================================
-   DEMO USER MANAGEMENT
-================================= */
-
-function addDemoUser() {
-  const name = document.getElementById("newUserName").value.trim();
-  const phone = document.getElementById("newUserPhone").value.trim();
-  const balance = Number(document.getElementById("newUserBalance").value);
-
-  if (!name || !phone || !Number.isFinite(balance) || balance < 0) {
-    showToast("Enter valid demo user details.");
-    return;
-  }
-
-  if (appData.users.some(user => user.phone === phone)) {
-    showToast("That demo phone number already exists.");
-    return;
-  }
-
-  appData.users.push({
-    name,
-    phone,
-    balance,
-    accountType: "Demo"
-  });
-
-  saveData();
-  updateDashboard();
-
-  document.getElementById("newUserName").value = "";
-  document.getElementById("newUserPhone").value = "";
-
-  showToast("Demo user created.");
-}
-
-function renderUsers(users = appData.users) {
-  const table = document.getElementById("userTable");
-
-  if (!table) return;
-
-  if (!users.length) {
-    table.innerHTML = `
-      <tr><td colspan="5" class="empty-table">
-        No demo users added yet.
-      </td></tr>`;
-    return;
-  }
-
-  table.innerHTML = users.map(user => `
-    <tr>
-      <td>${user.name}</td>
-      <td>${user.phone}</td>
-      <td>${money(user.balance)}</td>
-      <td>${user.accountType}</td>
-      <td>
-        <button onclick="selectUserForBalance('${user.phone}')">
-          Edit Balance
-        </button>
-      </td>
-    </tr>
-  `).join("");
-}
-
-function selectUserForBalance(phone) {
-  document.getElementById("balanceUserPhone").value = phone;
-  document.getElementById("balanceAmount").focus();
-}
-
-function updateDemoBalance() {
-  const phone = document.getElementById("balanceUserPhone").value.trim();
-  const balance = Number(document.getElementById("balanceAmount").value);
-
-  const user = appData.users.find(user => user.phone === phone);
-
-  if (!user || !Number.isFinite(balance) || balance < 0) {
-    showToast("Check the user phone and new balance.");
-    return;
-  }
-
-  user.balance = balance;
-
-  saveData();
-  updateDashboard();
-
-  showToast("Demo balance updated.");
-}
-
-function filterUsers() {
-  const search = document.getElementById("userSearch").value.toLowerCase();
-
-  const filtered = appData.users.filter(user =>
-    user.name.toLowerCase().includes(search) ||
-    user.phone.toLowerCase().includes(search)
-  );
-
-  renderUsers(filtered);
-}
-
-/* =================================
-   ADMIN SETTINGS
-================================= */
-
-function saveAdminSettings() {
-  appData.settings.platformName =
-    document.getElementById("platformName").value || "PATAPESA";
-
-  appData.settings.currency =
-    document.getElementById("platformCurrency").value || "KSh";
-
-  appData.settings.defaultDemoBalance =
-    Number(document.getElementById("defaultDemoBalance").value) || 10000;
-
-  appData.settings.chartSpeed =
-    document.getElementById("chartSpeed").value;
-
-  appData.settings.practicePayout =
-    Math.max(0, Math.min(100,
-      Number(document.getElementById("practicePayout").value) || 82
-    ));
-
-  saveData();
-  startChart();
-
-  document.getElementById("adminUpdateMessage").textContent =
-    "General update saved on this device.";
-
-  showToast("Demo settings updated.");
-}
-
-/* =================================
-   INITIALIZE APPLICATION
-================================= */
-
-window.addEventListener("resize", drawChart);
-
-initializeChart();
-startChart();
-updateDashboard();
-
-</script>
-
+    renderMarket();
+    renderAll();
+    saveState();
+    window.setInterval(marketTick, 1200);
+  </script>
 </body>
 </html>
-</head>
-
-<body>
-  
